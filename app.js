@@ -11,7 +11,7 @@ const tr = {
     readBlog:"Explorar el blog", viewGallery:"Ver ilustraciones", heroCaption:"De una señal al movimiento", heroLink:"Ver ilustración", science:"Neurociencia", illustrations:"Ilustración científica", learning:"Aprendizaje",
     latest:"Desde el blog",latestCopy:"Historias y explicaciones para mirar el mundo con ojos científicos.",allArticles:"Todos los artículos",readArticle:"Leer artículo",draft:"Borrador",
     visual:"Ciencia en imágenes",visualCopy:"Ideas complejas, explicadas de forma visual.",allGallery:"Explorar galería",viewImage:"Ver ilustración",servicesCopy:"Aprendizaje personalizado, comunicación científica y orientación para mentes curiosas.",allServices:"Ver servicios",
-    readBack:"Volver al blog",draftNotice:"Esta es una entrada en preparación. El texto y las ilustraciones pueden cambiar.",imageNote:"Ilustración conceptual y simplificada.",languageNote:"Las ilustraciones están en español.",
+    readBack:"Volver al blog",draftNotice:"Esta es una entrada en preparación. El texto y las ilustraciones pueden cambiar.",imageNote:"Ilustración conceptual y simplificada.",languageNote:"Las etiquetas de las ilustraciones científicas están en inglés.",
     contactTitle:"Hablemos de ciencia",contactCopy:"¿Tienes una pregunta, una propuesta de colaboración o una idea que te gustaría convertir en una ilustración?",contactChannel:"Canales de contacto",contactSub:"Puedes escribirme por cualquiera de estos canales.",contactPending:"Próximamente compartiré más opciones de contacto.",serviceContact:"Consultar servicio",contactService:"Para consultar disponibilidad o una comisión, contáctame directamente.",external:"Visitar recurso",resourcesCopy:"Una selección inicial de recursos abiertos para explorar neurociencia, biología y datos científicos.",blogCopy:"Reflexiones, explicaciones e historias sobre el cerebro, las células y la ciencia que nos rodea.",galleryPageCopy:"Una colección de diagramas e ilustraciones para aprender y comunicar ciencia, desde una neurona hasta los canales iónicos.",
     aboutCopy:"Soy Camila Vergara, bióloga y apasionada por la neurociencia, la ilustración científica y la enseñanza. Me fascina entender cómo funcionan las células y cómo pequeños procesos moleculares hacen posible lo que sentimos, pensamos y hacemos.",
     aboutCopy2:"Neurovagando nace de esa curiosidad: quiero crear un espacio donde podamos aprender neurociencia sin importar de dónde vengamos, con explicaciones accesibles, ilustraciones y recursos para seguir explorando.",
@@ -22,7 +22,7 @@ const tr = {
     readBlog:"Explore the blog",viewGallery:"View illustrations",heroCaption:"From a signal to movement",heroLink:"View illustration",science:"Neuroscience",illustrations:"Scientific illustration",learning:"Learning",
     latest:"From the blog",latestCopy:"Stories and explanations for looking at the world through a scientific lens.",allArticles:"All articles",readArticle:"Read article",draft:"Draft",
     visual:"Science in pictures",visualCopy:"Complex ideas explained visually.",allGallery:"Explore gallery",viewImage:"View illustration",servicesCopy:"Personalized learning, science communication and guidance for curious minds.",allServices:"View services",
-    readBack:"Back to the blog",draftNotice:"This article is in progress. Text and illustrations may change.",imageNote:"Simplified conceptual illustration.",languageNote:"Illustrations are currently in Spanish.",
+    readBack:"Back to the blog",draftNotice:"This article is in progress. Text and illustrations may change.",imageNote:"Simplified conceptual illustration.",languageNote:"Scientific figure labels are in English.",
     contactTitle:"Let's talk science",contactCopy:"Have a question, a collaboration idea, or a concept you would like to turn into an illustration?",contactChannel:"Get in touch",contactSub:"You can reach me through any of these channels.",contactPending:"More contact options will be available soon.",serviceContact:"Ask about this service",contactService:"For availability and illustration commissions, contact me directly.",external:"Visit resource",resourcesCopy:"A starter collection of open resources for exploring neuroscience, biology and scientific data.",blogCopy:"Reflections, explanations and stories about the brain, cells and the science all around us.",galleryPageCopy:"A collection of diagrams and illustrations for learning and communicating science, from neurons to ion channels.",
     aboutCopy:"I'm Camila Vergara, a biologist passionate about neuroscience, scientific illustration and teaching. I'm fascinated by how cells work and how tiny molecular processes make what we feel, think and do possible.",
     aboutCopy2:"Neurovagando grew from that curiosity: I want to create a space where anyone can learn neuroscience, with approachable explanations, illustrations, and resources to keep exploring.",
@@ -50,19 +50,26 @@ function home(){
 }
 function newsletter(){const es=lang==='es';const url='';return '<div class="video-panel" style="max-width:none;background:var(--mint)"><h2>'+esc(es?'Newsletter de Neurovagando':'Neurovagando Newsletter')+'</h2><p>'+esc(es?'Recibe nuevos artículos, ilustraciones científicas y recursos de neurociencia en tu correo.':'Get new articles, scientific illustrations and neuroscience resources in your inbox.')+'</p>'+(url?ext(url,es?'Suscribirme gratis':'Subscribe for free','button'):'<p style="margin-bottom:0;font-weight:650;color:var(--teal)">'+esc(es?'Suscripciones próximamente.':'Subscriptions coming soon.')+'</p>')+'</div>'}
 function blog(){return '<div class="wrap">'+title(t.blog,t.blogCopy)+'<section class="page-body">'+C.posts.map(articleCard).join('')+'<div style="margin-top:32px">'+newsletter()+'</div></section></div>'}
-function simpleMarkdown(raw) {
- return String(raw).trim().split(/\n\s*\n/).map(part=>part.startsWith("## ")?'<h2>'+esc(part.slice(3).trim())+'</h2>':'<p>'+esc(part.trim())+'</p>').join('');
+function simpleMarkdown(raw, figure) {
+ const format=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+ return String(raw).trim().split(/\n\s*\n/).map(part=>{
+  const marker=part.trim().match(/^\[\[figure:([\w-]+)\]\]$/);
+  if(marker&&figure)return figure(marker[1]);
+  return part.startsWith("## ")?'<h2>'+format(part.slice(3).trim())+'</h2>':'<p>'+format(part.trim())+'</p>';
+ }).join('');
 }
 function post(id){
  const p=C.posts.find(x=>x.id===id); if(!p)return notFound();
- const imgs=p.illustrations.map(id=>C.gallery.find(g=>g.id===id)).filter(Boolean);
- const figure=g=>'<figure><img src="'+esc(g.image)+'" alt="'+esc(local(g.alt))+'"><figcaption>'+esc(local(g.description))+(lang==='en'?' · '+esc(t.languageNote):'')+'</figcaption></figure>';
- const fragments=simpleMarkdown(local(p.body));
- // Place the conceptual illustrations next to the sections they explain.
+ const imgs=(p.illustrations||[]).map(id=>C.gallery.find(g=>g.id===id)).filter(Boolean);
+ const figure=g=>g?'<figure><a href="#galeria" data-gallery="'+esc(g.id)+'" aria-label="'+esc(local(g.title))+'"><img src="'+esc(g.image)+'" alt="'+esc(local(g.alt))+'" loading="lazy"></a><figcaption>'+esc(local(g.description))+'</figcaption></figure>':'';
+ const raw=local(p.body);
+ const fragments=simpleMarkdown(raw,id=>figure(imgs.find(g=>g.id===id)));
  const sections=fragments.split(/(?=<h2>)/);
- return '<div class="wrap"><article class="article">'+link('blog',t.readBack,'text-link back')+'<div class="meta">'+esc(local(p.category))+(p.draft?' <span class="draft">'+esc(t.draft)+'</span>':'')+'</div><h1>'+esc(local(p.title))+'</h1><p class="summary">'+esc(local(p.summary))+'</p>'+(p.draft?'<p class="note">'+esc(t.draftNotice)+'</p>':'')+'<div class="article-body">'+sections.map((s,i)=>s+(i>0&&imgs[i-1]?figure(imgs[i-1]):'')).join('')+'</div></article></div>';
+ const body=raw.includes("[[figure:")?fragments:sections.map((s,i)=>s+(i>0&&imgs[i-1]?figure(imgs[i-1]):'')).join('');
+ const refs=(p.references||[]).length?'<h2>'+esc(lang==='es'?'¿Quieres aprender más?':'Want to learn more?')+'</h2><ul>'+p.references.map(r=>'<li>'+ext(r.url,local(r.title),'text-link')+'<p>'+esc(local(r.description))+'</p></li>').join('')+'</ul>':'';
+ return '<div class="wrap"><article class="article">'+link('blog',t.readBack,'text-link back')+'<div class="meta">'+esc(local(p.category))+(p.draft?' <span class="draft">'+esc(t.draft)+'</span>':'')+'</div><h1>'+esc(local(p.title))+'</h1><p class="summary">'+esc(local(p.summary))+'</p>'+(p.draft?'<p class="note">'+esc(t.draftNotice)+'</p>':'')+'<div class="article-body">'+body+refs+'</div></article></div>';
 }
-function gallery(){return '<div class="wrap">'+title(t.gallery,t.galleryPageCopy)+'<section class="page-body"><div class="cards-2">'+C.gallery.map(galleryCard).join('')+'</div>'+(lang==='en'?'<p class="note">'+esc(t.languageNote)+'</p>':'')+'</section></div>'}
+function gallery(){return '<div class="wrap">'+title(t.gallery,t.galleryPageCopy)+'<section class="page-body"><div class="cards-2">'+C.gallery.map(galleryCard).join('')+'</div>'+(lang==='es'?'<p class="note">'+esc(t.languageNote)+'</p>':'')+'</section></div>'}
 function services(){return '<div class="wrap">'+title(t.services,t.servicesCopy)+'<section class="page-body"><div class="cards-2">'+C.services.map(serviceCard).join('')+'</div><div class="note">'+esc(t.contactService)+'</div></section></div>'}
 function resources(){return '<div class="wrap">'+title(t.resources,t.resourcesCopy)+'<section class="page-body">'+C.resources.map(r=>'<article class="resource"><div><small>'+esc(local(r.type))+'</small><h3>'+esc(r.title)+'</h3><p>'+esc(local(r.description))+'</p></div>'+ext(r.url,t.external,"text-link")+'</article>').join('')+'</section></div>'}
 function videos(){return '<div class="wrap">'+title(t.videos,t.videosCopy)+'<section class="page-body"><div class="video-panel"><h2>'+esc(t.videoComing)+'</h2><p>'+esc(t.videoComingCopy)+'</p>'+(C.contact.youtube?ext(C.contact.youtube,t.youtube,"button"):link("blog",t.readBlog,"button"))+'</div></section></div>'}
@@ -99,7 +106,7 @@ function showImage(id){
  const g=C.gallery.find(g=>g.id===id);if(!g)return;
  q("#light-image").src=g.image;q("#light-image").alt=local(g.alt);
  q("#light-title").textContent=local(g.title);
- q("#light-description").textContent=local(g.description)+(lang==="en"&&g.id!=="lung-flowers"?" · "+t.languageNote:"");
+ q("#light-description").textContent=local(g.description);
  q("#close-light").setAttribute("aria-label",t.close);
  q("#lightbox").showModal();
 }
