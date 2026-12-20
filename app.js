@@ -71,7 +71,7 @@ const channels={instagram:"contactInstagram",linkedin:"contactLinkedin",email:"c
 function contact(id){
  const s=C.services.find(x=>x.id===id);
  const keys=[...(s?s.channels:[]),"email","instagram","linkedin","calendly","whatsapp"].filter((k,i,a)=>a.indexOf(k)===i);
- const links=keys.filter(k=>contactUrl(k)).map(k=>ext(contactUrl(k),t[channels[k]],"button secondary")).join('');
+ const links=keys.filter(k=>contactUrl(k)).map(k=>ext(contactUrl(k),k==="email"?C.contact.email:t[channels[k]],"button secondary")).join('');
  return '<div class="wrap">'+title(s?local(s.title):t.contactTitle,s?local(s.description):t.contactCopy)+'<section class="page-body"><div class="contact-panel"><div><h3>'+esc(t.contactChannel)+'</h3><p>'+esc(t.contactSub)+'</p>'+(s?'<p class="pending">'+esc(t.contactService)+'</p>':'')+'</div><div class="contact-links">'+(links||'<p>'+esc(t.contactPending)+'</p>')+'</div></div></section></div>';
 }
 function notFound(){return '<div class="wrap">'+title(t.notFound)+'<div class="page-body">'+link('inicio',t.goHome,'button')+'</div></div>'}
