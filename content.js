@@ -5,7 +5,7 @@
  */
 window.NEUROVAGANDO = {
   contact: {
-    email: "",
+    email: "neurovagando@gmail.com",
     instagram: "https://www.instagram.com/camilavergarar/",
     youtube: "https://www.youtube.com/@Neurovagando",
     linkedin: "https://www.linkedin.com/in/camila-vergara-rodriguez/",
