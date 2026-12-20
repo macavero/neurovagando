@@ -70,7 +70,12 @@ One fascinating thing about biophysics is that it lets us investigate these proc
       title:{es:"Canales iónicos abiertos y cerrados",en:"Open and closed ion channels"},
       description:{es:"El paso de iones a través de una membrana celular depende, entre otros factores, del estado de sus canales.",en:"Ion movement across a cell membrane depends, among other factors, on the state of its channels."},
       alt:{es:"Canal iónico abierto y cerrado en una bicapa lipídica",en:"Open and closed ion channels within a lipid bilayer; labels in Spanish"},
-      topic:{es:"Biofísica",en:"Biophysics"} }
+      topic:{es:"Biofísica",en:"Biophysics"} },
+    {id:"lung-flowers",image:"assets/lungsflowers.webp",
+      title:{es:"Pulmones en flor",en:"Lungs in bloom"},
+      description:{es:"Ilustración por encargo que combina la anatomía pulmonar, flores y un colibrí en una composición botánica.",en:"A commissioned illustration combining lung anatomy, flowers, and a hummingbird in a botanical composition."},
+      alt:{es:"Pulmones formados por ramas, hojas y flores de colores pastel, con un colibrí",en:"Lungs formed by branches, leaves, and pastel flowers, with a hummingbird"},
+      topic:{es:"Ilustración por encargo",en:"Commissioned illustration"} }
   ],
   services: [
     {id:"tutoring",symbol:"✳",tone:"mint",title:{es:"Tutorías privadas",en:"Private tutoring"},
